@@ -1,0 +1,76 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    background-color: #0A0F1E;
+    color: #F8FAFC;
+    font-family: 'Inter', system-ui, sans-serif;
+    scroll-padding-top: 5.5rem;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  .font-heading {
+    font-family: 'Space Grotesk', system-ui, sans-serif;
+  }
+}
+
+/* Subtle architectural grid + dot background */
+.bg-grid-dots {
+  background-image:
+    radial-gradient(rgba(34, 211, 238, 0.14) 1px, transparent 1px),
+    linear-gradient(to right, rgba(59, 130, 246, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(59, 130, 246, 0.04) 1px, transparent 1px);
+  background-size: 28px 28px, 56px 56px, 56px 56px;
+}
+
+/* Glassmorphism surface */
+.glass-card {
+  background: linear-gradient(
+    180deg,
+    rgba(17, 25, 48, 0.78) 0%,
+    rgba(11, 17, 34, 0.88) 100%
+  );
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  box-shadow: 0 20px 45px -24px rgba(2, 6, 23, 0.85);
+}
+
+.glass-card:hover {
+  border-color: rgba(34, 211, 238, 0.38);
+  box-shadow:
+    0 24px 50px -22px rgba(2, 6, 23, 0.9),
+    0 0 28px -12px rgba(34, 211, 238, 0.25);
+}
+
+.text-gradient {
+  background: linear-gradient(135deg, #22D3EE 0%, #3B82F6 52%, #8B5CF6 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Marquee pause on hover */
+.marquee-wrapper:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+/* Custom sleek scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #0A0F1E;
+}
+::-webkit-scrollbar-thumb {
+  background: #1E293B;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #3B82F6;
+}
