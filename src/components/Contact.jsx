@@ -5,7 +5,6 @@ import {
   Copy,
   Github,
   Linkedin,
-  Loader2,
   Mail,
   MapPin,
   Phone,
@@ -15,12 +14,10 @@ import { PERSONAL_INFO, REPLACEABLE_ASSETS } from '../data/portfolioData';
 import MagneticButton from './MagneticButton';
 import SectionHeading from './SectionHeading';
 
-const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
-
 export default function Contact() {
   const [copied, setCopied] = useState(false);
   const [formState, setFormState] = useState({ name: '', email: '', message: '' });
-  const [status, setStatus] = useState({ type: 'idle', text: '' });
+  const [submitted, setSubmitted] = useState(false);
 
   const handleCopyEmail = async () => {
     try {
@@ -32,53 +29,17 @@ export default function Contact() {
     }
   };
 
-  const openMailtoFallback = () => {
+  const handleSubmit = (e) => {
+    e.preventDefault();
     const subject = encodeURIComponent(
       `Hiring Inquiry from ${formState.name || 'Recruiter'}`
     );
     const body = encodeURIComponent(
       `Name: ${formState.name}\nEmail: ${formState.email}\n\n${formState.message}`
     );
+    setSubmitted(true);
     window.location.href = `mailto:${PERSONAL_INFO.email}?subject=${subject}&body=${body}`;
   };
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setStatus({ type: 'submitting', text: '' });
-
-    try {
-      const response = await fetch(`${API_BASE}/api/contact`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formState),
-      });
-
-      const data = await response.json().catch(() => null);
-
-      if (!response.ok) {
-        if (response.status >= 400 && response.status < 500 && data?.error) {
-          setStatus({ type: 'error', text: data.error });
-          return;
-        }
-        throw new Error('Backend unavailable');
-      }
-
-      setStatus({
-        type: 'success',
-        text: data?.message || 'Message received! Thank you for reaching out.',
-      });
-      setFormState({ name: '', email: '', message: '' });
-    } catch {
-      // Graceful fallback when running frontend standalone without backend server
-      setStatus({
-        type: 'fallback',
-        text: `Opening your email client to send directly to ${PERSONAL_INFO.email}.`,
-      });
-      openMailtoFallback();
-    }
-  };
-
-  const isSubmitting = status.type === 'submitting';
 
   return (
     <section id="contact" className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
@@ -207,7 +168,7 @@ export default function Contact() {
           </div>
         </motion.div>
 
-        {/* Right Side: Contact Form backed by Express API (with mailto fallback) */}
+        {/* Right Side: Simple Contact Form */}
         <motion.form
           onSubmit={handleSubmit}
           initial={{ opacity: 0, y: 24 }}
@@ -227,7 +188,6 @@ export default function Contact() {
               id="contact-name"
               type="text"
               required
-              minLength={2}
               value={formState.name}
               onChange={(e) => setFormState((s) => ({ ...s, name: e.target.value }))}
               placeholder="Recruiter / Hiring Manager Name"
@@ -264,7 +224,6 @@ export default function Contact() {
               id="contact-message"
               rows={4}
               required
-              minLength={5}
               value={formState.message}
               onChange={(e) => setFormState((s) => ({ ...s, message: e.target.value }))}
               placeholder="Hi Matam, we'd love to discuss an entry-level Software Developer opportunity..."
@@ -275,29 +234,15 @@ export default function Contact() {
           <MagneticButton
             as="button"
             type="submit"
-            disabled={isSubmitting}
-            className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-cyan-400 via-blue-500 to-violet-500 px-6 py-3.5 text-sm font-semibold text-white shadow-[0_0_24px_-6px_rgba(59,130,246,0.7)] hover:brightness-110 transition-all disabled:opacity-65 disabled:cursor-not-allowed"
+            className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-cyan-400 via-blue-500 to-violet-500 px-6 py-3.5 text-sm font-semibold text-white shadow-[0_0_24px_-6px_rgba(59,130,246,0.7)] hover:brightness-110 transition-all"
           >
-            {isSubmitting ? (
-              <>
-                <Loader2 className="w-4 h-4 animate-spin" />
-                <span>Sending...</span>
-              </>
-            ) : (
-              <>
-                <Send className="w-4 h-4" />
-                <span>Send Message</span>
-              </>
-            )}
+            <Send className="w-4 h-4" />
+            <span>Send Message</span>
           </MagneticButton>
 
-          {status.text && (
-            <p
-              className={`text-xs text-center ${
-                status.type === 'error' ? 'text-rose-300' : 'text-emerald-300'
-              }`}
-            >
-              {status.text}
+          {submitted && (
+            <p className="text-xs text-emerald-300 text-center">
+              Opening your email client to send directly to {PERSONAL_INFO.email}.
             </p>
           )}
         </motion.form>
