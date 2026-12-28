@@ -40,7 +40,9 @@ export default function PortraitFrame({
               alt={`${PERSONAL_INFO.displayName} - Full Stack Developer`}
               onError={() => setImgFailed(true)}
               loading={isArch ? 'eager' : 'lazy'}
-              className={`w-full h-full object-cover object-top transition-transform duration-700 hover:scale-[1.03] ${shapeClass}`}
+              className={`w-full h-full object-cover ${
+                isArch ? 'object-[50%_15%]' : 'object-[50%_20%]'
+              } transition-transform duration-700 hover:scale-[1.03] ${shapeClass}`}
             />
           ) : (
             <div
